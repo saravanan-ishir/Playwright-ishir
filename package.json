@@ -1,0 +1,16 @@
+{
+  "name": "my-playwright-project1",
+  "version": "2.1.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test --project chromium --headed"
+  },
+  "author": "Applitools Team <team@applitools.com> (http://www.applitools.com/)",
+  "license": "Apache License 2.0",
+  "devDependencies": {
+    "@applitools/eyes-playwright": "^1.36.0",
+    "@playwright/test": "^1.45.1",
+    "dotenv": "^16.4.7",
+    "jest-html-reporters": "^3.1.7"
+  }
+}
