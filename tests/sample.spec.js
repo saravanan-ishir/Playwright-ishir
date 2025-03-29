@@ -30,8 +30,8 @@ test.describe("Visual Testing with Applitools and Playwright", () => {
 
     eyes.setBatch(batch);  
     eyes.setForceFullPageScreenshot(true); // Capture full page  
-    eyes.setMatchLevel("IgnoreColors"); // Match level can be 'Strict', 'Content', 'Layout', etc.  
-
+    eyes.setMatchLevel("IgnoreColors"); // Default match level for most checks  
+    
     // Launch browser based on the test project name (Chromium or Firefox)  
     const browser = testInfo.project.name === 'chromium' ? await chromium.launch() : await firefox.launch();  
     const context = await browser.newContext({  
@@ -76,43 +76,48 @@ test.describe("Visual Testing with Applitools and Playwright", () => {
     // Wait for the page to fully load  
     await page.waitForLoadState('load');  
 
-    // Create a visual checkpoint for the Home Page  
-    await eyes.check("Home Page", Target.window().fully());  
+    // Create a visual checkpoint for the Home Page with 'IgnoreColors' match level  
+    await eyes.check("Home Page - Ignore Colors", Target.window().fully());  
 
     // Take a screenshot of the Home Page after loading  
     await page.screenshot({ path: 'home_page.png' });  
 
     await page.hover('//*[@id="menu-item-119502"]/a');  
     await page.click('//*[@id="menu-item-119503"]/a');  
-    await eyes.check("company", Target.window().fully());   
+    // Check Company Page with 'Strict' match level  
+    await eyes.check("Company Page - Strict", Target.window().matchLevel('Strict').fully());   
 
     // Take a screenshot after navigating to the company page  
     await page.screenshot({ path: 'company_page.png' });  
 
     await page.hover('//*[@id="menu-item-119502"]/a');  
     await page.click('//*[@id="menu-item-119504"]/a');  
-    await eyes.check("team", Target.window().fully());   
+    // Check Team Page with 'Content' match level  
+    await eyes.check("Team Page - Content", Target.window().matchLevel('Content').fully());   
 
     // Take a screenshot after navigating to the team page  
     await page.screenshot({ path: 'team_page.png' });  
 
     await page.hover('//*[@id="menu-item-119502"]/a');  
     await page.click('//*[@id="menu-item-119505"]/a');  
-    await eyes.check("careers", Target.window().fully());   
+    // Check Careers Page with 'Layout' match level  
+    await eyes.check("Careers Page - Layout", Target.window().matchLevel('Layout').fully());   
 
     // Take a screenshot after navigating to the careers page  
     await page.screenshot({ path: 'careers_page.png' });  
 
     await page.hover('//*[@id="menu-item-119502"]/a');  
     await page.click('//*[@id="menu-item-119506"]/a');  
-    await eyes.check("events", Target.window().fully());   
+    // Check Events Page with 'None' match level  
+    await eyes.check("Events Page - None", Target.window().matchLevel('None').fully());   
 
     // Take a screenshot after navigating to the events page  
     await page.screenshot({ path: 'events_page.png' });  
 
     await page.hover('//*[@id="menu-item-119502"]/a');  
     await page.click('//*[@id="menu-item-119507"]/a');  
-    await eyes.check("inthenews-2", Target.window().fully());   
+    // Check In the News Page with 'IgnoreColors' match level again  
+    await eyes.check("In the News Page - Ignore Colors", Target.window().fully());   
 
     // Take a screenshot after navigating to the in the news page  
     await page.screenshot({ path: 'inthenews_page.png' });  
@@ -128,8 +133,8 @@ test.describe("Visual Testing with Applitools and Playwright", () => {
       await page.screenshot({ path: 'popup_error.png' }); // Screenshot if error occurs  
     }  
 
-    // Create another visual checkpoint after clicking the popup  
-    await eyes.check("Home Page After Popup", Target.window().fully());  
+    // Create another visual checkpoint after clicking the popup with 'Content' match level  
+    await eyes.check("Home Page After Popup - Content", Target.window().matchLevel('Content').fully());  
 
     // Assertions  
     await expect(page).toHaveURL(/.*ishir.com.*/);  

@@ -8,7 +8,7 @@ module.exports = {
   testDir: './tests',  // Directory where tests are located
   timeout: 70 * 1000,  // Test timeout
   expect: {
-    timeout: 5000, // Maximum time expect() should wait for the condition to be met.
+    timeout: 5000, // Maximum time expect() should wait for the condition to be metuu.
   },
   forbidOnly: !!process.env.CI, // Fail the build if test.only is left in the code (for CI)
   retries: process.env.CI ? 2 : 0, // Retry tests on CI if they fail
