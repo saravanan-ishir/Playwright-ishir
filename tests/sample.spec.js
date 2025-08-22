@@ -1,142 +1,93 @@
 // tests/sample.spec.js  
 
 const { chromium, firefox } = require("playwright");  
-const {  
-  Eyes,  
-  Target,  
-  ClassicRunner,  
-  BatchInfo,  
-} = require("@applitools/eyes-playwright");  
 const { test, expect } = require("@playwright/test");  
 const dotenv = require("dotenv");  
 
-// Load environment variables from .env file  
 dotenv.config();  
 
-test.describe("Visual Testing with Applitools and Playwright", () => {  
-  // Initialize the ClassicRunner outside of the hooks for parallel execution  
-  const runner = new ClassicRunner();  
-  const batch = new BatchInfo("Ishir Website UI test");  
+test.describe("Ishir forms testing using Playwright", () => {  
+  let page, context, browser;  
 
-  // Initialize Applitools Eyes before each test  
   test.beforeEach(async ({}, testInfo) => {  
-    // Initialize the Eyes object  
-    const eyes = new Eyes(runner);  
-    eyes.setApiKey(process.env.APPLITOOLS_API_KEY);  
-
-    if (!process.env.APPLITOOLS_API_KEY) {  
-      console.error("Error: APPLITOOLS_API_KEY is missing in the environment variables");  
-    }  
-
-    eyes.setBatch(batch);  
-    eyes.setForceFullPageScreenshot(true); // Capture full page  
-    eyes.setMatchLevel("IgnoreColors"); // Default match level for most checks  
-    
-    // Launch browser based on the test project name (Chromium or Firefox)  
-    const browser = testInfo.project.name === 'chromium' ? await chromium.launch() : await firefox.launch();  
-    const context = await browser.newContext({  
-      recordVideo: {  
-        dir: 'videos/', // Directory to save videos  
-        size: { width: 1280, height: 720 } // Video size  
-      }  
+    // Launch the browser  
+    browser = testInfo.project.name === 'chromium' ? await chromium.launch() : await firefox.launch();  
+    context = await browser.newContext({  
+      recordVideo: { dir: 'videos/', size: { width: 1280, height: 720 } },  
     });  
-    const page = await context.newPage();  
-
-    // Open Eyes session  
-    await eyes.open(page, "My App9", testInfo.title, {  
-      width: 1200,  
-      height: 800,  
-    });  
-
-    // Store eyes and page in the test context for later use  
-    testInfo.context = { eyes, page, context, browser };  
+    page = await context.newPage();  
   });  
 
-  // Close Eyes and browser after each test  
-  test.afterEach(async ({}, testInfo) => {  
-    const { eyes, context, browser } = testInfo.context;  
-
-    try {  
-      await eyes.close(); // Close Eyes session and trigger visual comparison  
-    } catch (e) {  
-      console.error("Error closing Eyes:", e);  
-      await eyes.abortIfNotClosed(); // Ensure Eyes is properly closed in case of errors  
-    } finally {  
-      await context.close(); // Close the browser context  
-      await browser.close(); // Close the browser after the Eyes session  
-    }  
+  // Make sure everything is closed correctly after each test  
+  test.afterEach(async () => {  
+    await page?.close();   // Safely close the page if it's defined  
+    await context?.close(); // Safely close the context if it's defined  
+    await browser?.close(); // Safely close the browser if it's defined  
   });  
 
-  // Define the actual test  
-  test("should visually test a webpage", async ({}, testInfo) => {  
-    const { eyes, page } = testInfo.context; // Access eyes and page from test context  
-
+  test("should test a webpage", async () => {  
     await page.goto("https://www.ishir.com/");  
-
-    // Wait for the page to fully load  
     await page.waitForLoadState('load');  
 
-    // Create a visual checkpoint for the Home Page with 'IgnoreColors' match level  
-    await eyes.check("Home Page - Ignore Colors", Target.window().fully());  
-
-    // Take a screenshot of the Home Page after loading  
+    // Taking screenshot of the home page  
     await page.screenshot({ path: 'home_page.png' });  
 
-    await page.hover('//*[@id="menu-item-119502"]/a');  
-    await page.click('//*[@id="menu-item-119503"]/a');  
-    // Check Company Page with 'Strict' match level  
-    await eyes.check("Company Page - Strict", Target.window().matchLevel('Strict').fully());   
+    const getStartedLink = 'body > header > div:nth-child(2) > div > div > div > div.header_right_bx > ul > li.get_started > a';  
+  
+    // Wait for the element to be visible before interacting  
+    await page.hover(getStartedLink);  
+    await page.click(getStartedLink);  
 
-    // Take a screenshot after navigating to the company page  
-    await page.screenshot({ path: 'company_page.png' });  
+    // Click through the steps with explicit waiting  
+    await page.waitForSelector('//*[@id="stepOne"]/div[2]/div/div/label[1]');  
+    await page.click('//*[@id="stepOne"]/div[2]/div/div/label[1]');   
+    
+    await page.waitForSelector('//*[@id="new_project"]');  
+    await page.click('//*[@id="new_project"]');  
+    
+    await page.waitForSelector('//*[@id="stepThree"]/div[2]/div/div/label[1]');  
+    await page.click('//*[@id="stepThree"]/div[2]/div/div/label[1]');  
 
-    await page.hover('//*[@id="menu-item-119502"]/a');  
-    await page.click('//*[@id="menu-item-119504"]/a');  
-    // Check Team Page with 'Content' match level  
-    await eyes.check("Team Page - Content", Target.window().matchLevel('Content').fully());   
+    await page.waitForSelector('//*[@id="stepFour"]');  
+    await page.click('//*[@id="offshore"]');  
 
-    // Take a screenshot after navigating to the team page  
-    await page.screenshot({ path: 'team_page.png' });  
+    await page.waitForSelector('//*[@id="stepFive"]');  
+    await page.click('//*[@id="multiple"]');  
 
-    await page.hover('//*[@id="menu-item-119502"]/a');  
-    await page.click('//*[@id="menu-item-119505"]/a');  
-    // Check Careers Page with 'Layout' match level  
-    await eyes.check("Careers Page - Layout", Target.window().matchLevel('Layout').fully());   
+    await page.waitForSelector('//*[@id="stepSix"]');  
+    await page.click('//*[@id="longer_than_6_months"]'); 
+    
+await page.waitForSelector('//*[@id="stepSeven"]');  
+await page.fill('//*[@id="contact_message"]', 'Test from ishir QA team');  
 
-    // Take a screenshot after navigating to the careers page  
-    await page.screenshot({ path: 'careers_page.png' });  
+await page.waitForSelector('//*[@id="stepEight"]');  
+    await page.click('//*[@id="withinNintyDays"]'); 
 
-    await page.hover('//*[@id="menu-item-119502"]/a');  
-    await page.click('//*[@id="menu-item-119506"]/a');  
-    // Check Events Page with 'None' match level  
-    await eyes.check("Events Page - None", Target.window().matchLevel('None').fully());   
+    await page.waitForSelector('//*[@id="stepNine"]/div[2]/div/div/label[1]');  
+    await page.click('//*[@id="stepNine"]/div[2]/div/div/label[1]'); 
 
-    // Take a screenshot after navigating to the events page  
-    await page.screenshot({ path: 'events_page.png' });  
+    await page.waitForSelector('//*[@id="contact_email"]');  
+await page.fill('//*[@id="contact_email"]', 'snamburajan@ishir.com');  
 
-    await page.hover('//*[@id="menu-item-119502"]/a');  
-    await page.click('//*[@id="menu-item-119507"]/a');  
-    // Check In the News Page with 'IgnoreColors' match level again  
-    await eyes.check("In the News Page - Ignore Colors", Target.window().fully());   
+await page.waitForSelector('//*[@id="company_name"]');  
+await page.fill('//*[@id="company_name"]', 'Ishir');  
 
-    // Take a screenshot after navigating to the in the news page  
-    await page.screenshot({ path: 'inthenews_page.png' });  
+await page.waitForSelector('//*[@id="contact_name"]');  
+await page.fill('//*[@id="contact_name"]', 'Saravanan');  
+  
+    await page.screenshot({ path: 'get-in-touch.png' });  
 
-    // Optional: Wait for the popup to be visible before attempting to click  
+    // Handling the popup with timeout and visibility  
     const closeButtonSelector = '//*[@id="exitpopup"]/div[1]';  
-
     try {  
-      await page.waitForSelector(closeButtonSelector, { timeout: 5000 });  
+      await page.waitForSelector(closeButtonSelector, { timeout: 10000, state: 'visible' });  
       await page.click(closeButtonSelector);  
     } catch (error) {  
       console.error("Error clicking the popup button:", error);  
-      await page.screenshot({ path: 'popup_error.png' }); // Screenshot if error occurs  
+      await page.screenshot({ path: 'popup_error.png' });  
     }  
 
-    // Create another visual checkpoint after clicking the popup with 'Content' match level  
-    await eyes.check("Home Page After Popup - Content", Target.window().matchLevel('Content').fully());  
-
-    // Assertions  
+    // Final assertion to check URL  
     await expect(page).toHaveURL(/.*ishir.com.*/);  
   });  
-});  
+});

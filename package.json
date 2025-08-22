@@ -3,14 +3,26 @@
   "version": "2.1.0",
   "main": "index.js",
   "scripts": {
-    "test": "npx playwright test --project chromium --headed"
+    "test": "npx playwright test --project chromium --headed",
+    "start": "node backend/server.js"
   },
   "author": "Applitools Team <team@applitools.com> (http://www.applitools.com/)",
   "license": "Apache License 2.0",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^7.0.5",
+    "openai": "^4.0.0",
+    "sqlite3": "^5.1.7"
+  },
   "devDependencies": {
     "@applitools/eyes-playwright": "^1.36.0",
     "@playwright/test": "^1.45.1",
-    "dotenv": "^16.4.7",
+    "@zerostep/playwright": "^0.1.5",
+    "dotenv": "^16.6.1",
     "jest-html-reporters": "^3.1.7"
   }
 }

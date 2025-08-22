@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ishir-QAssist</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span class="highlighted-title">Ishir-QAssist</span></h1>
+    </header>
+    <nav>
+      <ul>
+        <li><a href="#" id="homeLink">Home</a></li>
+        <li><a href="#" id="loginLink">Login</a></li>
+        <li><a href="#" id="signupLink">Sign Up</a></li>
+        <li><a href="#" id="forgotPasswordLink">Forgot Password</a></li>
+      </ul>
+    </nav>
+
+    <!-- Login Form -->
+    <section id="loginForm">
+      <h2>Login</h2>
+      <form>
+        <label for="loginEmail">Email:</label>
+        <input type="email" id="loginEmail" required>
+        <label for="loginPassword">Password:</label>
+        <input type="password" id="loginPassword" required>
+        <button type="submit">Login</button>
+        <div id="loginError"></div>
+      </form>
+    </section>
+
+    <!-- Sign Up Form -->
+    <section id="signUpForm" style="display:none;">
+      <h2>Sign Up</h2>
+      <form id="signUpInnerForm">
+        <label for="signUpEmail">Email:</label>
+        <input type="email" id="signUpEmail" required>
+        <label for="signUpPassword">Password:</label>
+        <input type="password" id="signUpPassword" required>
+        <label for="signUpConfirm">Confirm Password:</label>
+        <input type="password" id="signUpConfirm" required>
+        <button type="submit">Sign Up</button>
+        <div id="signUpError"></div>
+      </form>
+    </section>
+
+    <!-- Forgot Password Form -->
+    <section id="forgotForm" style="display:none;">
+      <h2>Forgot Password</h2>
+      <form>
+        <label for="forgotEmail">Email:</label>
+        <input type="email" id="forgotEmail" required>
+        <label for="forgotNewPassword">New Password:</label>
+        <input type="password" id="forgotNewPassword" required>
+        <button type="submit">Reset Password</button>
+        <div id="forgotError"></div>
+      </form>
+    </section>
+
+    <!-- Main Application -->
+    <section id="mainApp" style="display:none;">
+      <div class="app-header">
+        <h2 id="welcomeMessage">Welcome, User!</h2>
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+      </div>
+
+      <div class="bento-grid-container">
+        <!-- Feedback Submission Section -->
+        <div class="bento-grid-item" id="submitFeedbackSectionParent">
+          <h2>Submit Feedback</h2>
+          <div id="feedbackSection">
+            <div class="controls">
+              <button id="screenshotBtn">Screenshot</button>
+              <button id="uploadBtn">Upload Image</button>
+              <input type="file" id="uploadInput" accept="image/*" style="display: none;">
+            </div>
+            <div class="canvas-wrapper">
+              <div class="canvas-header">
+                <button id="maximizeCanvasBtn" class="canvas-control-btn" title="Maximize Canvas">
+                  <span class="maximize-icon">⛶</span>
+                  <span class="minimize-icon" style="display: none;">⛶</span>
+                </button>
+              </div>
+              <canvas id="screenshotCanvas" width="600" height="300"></canvas>
+              <div class="annotation-toolbar">
+                <button id="drawTool">Draw</button>
+                <button id="highlightTool">Highlight</button>
+                <button id="textTool">Text</button>
+                <button id="clearTool">Clear</button>
+              </div>
+              <div class="maximized-instructions" style="display: none;">
+                <p>🎨 <strong>Full-Screen Editing Mode</strong></p>
+                <p>Use the toolbar below to annotate your screenshot. Press <kbd>ESC</kbd> to exit.</p>
+              </div>
+            </div>
+            <form id="feedbackForm">
+              <br>
+              <label for="feedbackText">Feedback Description:</label>
+              <textarea id="feedbackText" placeholder="Describe the issue or suggestion..." rows="4"></textarea>
+              <label for="assignTo">Assign to Developer:</label>
+              <select id="assignTo" required>
+                <option value="">Select a developer...</option>
+              </select>
+              <div class="button-group">
+                <button type="submit" class="submit-btn">Submit Feedback</button>
+                <button type="button" id="aiBtn">AI Analyze</button>
+              </div>
+              <div class="ai-include-option" id="aiIncludeOption" style="display: none;">
+                <label class="checkbox-container">
+                  <input type="checkbox" id="includeAIAnalysis" checked>
+                  <span class="checkmark"></span>
+                  <span class="checkbox-label">🤖 Include AI Analysis in feedback email</span>
+                </label>
+              </div>
+            </form>
+            <div id="aiResult"></div>
+          </div>
+        </div>
+
+        <!-- Admin Review Section -->
+        <div class="bento-grid-item" id="reviewFeedbackSectionParent">
+          <h2>Review Feedback</h2>
+          <div id="adminReviewSection">
+            <div id="feedbackList" style="max-height: 400px; overflow-y: auto; width: 100%; overflow-x: auto;"></div>
+          </div>
+        </div>
+
+        <!-- Admin User Management Section -->
+        <div class="bento-grid-item" id="userManagementSectionParent">
+          <h2>User Management</h2>
+          <div id="adminUserSection" style="display:none;">
+            <form id="createUserForm">
+              <h3>Create New User</h3>
+              <label for="userEmail">Email:</label>
+              <input type="email" id="userEmail" required>
+              <label for="userPassword">Password:</label>
+              <input type="password" id="userPassword" required>
+              <label for="userRole">Role:</label>
+              <select id="userRole" required>
+                <option value="">Select role...</option>
+                <option value="tester">Tester</option>
+                <option value="developer">Developer</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit">Create User</button>
+            </form>
+            <div id="userFormMsg" class="user-form-message"></div>
+            <div id="userList"></div>
+          </div>
+        </div>
+
+        <!-- Developer Dashboard Section -->
+        <div class="bento-grid-item" id="devDashboardSectionParent">
+          <h2>Developer Dashboard</h2>
+          <div id="devDashboardSection" style="display:none;">
+            <div id="devFeedbackList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="feedbackModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeModalBtn">&times;</span>
+      <div id="modalDetails"></div>
+    </div>
+  </div>
+
+
+
+  <!-- Notification Toast -->
+  <div id="notification" class="notification">
+    <div class="notification-content">
+      <span id="notificationMessage"></span>
+      <span class="close-notification">&times;</span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html> 

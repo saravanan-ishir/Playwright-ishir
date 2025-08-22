@@ -6,7 +6,7 @@ const { devices } = require('@playwright/test');
  */
 module.exports = {
   testDir: './tests',  // Directory where tests are located
-  timeout: 70 * 1000,  // Test timeout
+  timeout: 80 * 1000,  // Test timeout
   expect: {
     timeout: 5000, // Maximum time expect() should wait for the condition to be metuu.
   },
@@ -37,4 +37,4 @@ module.exports = {
       },
     },
   ],
-};
+}; 
